@@ -4,23 +4,42 @@ var player: BattleCreature
 var enemy: BattleCreature
 var battle_finished: bool = false
 
-@onready var player_name_label: Label = $Root/MainVBox/PlayerArea/PlayerInfo/PlayerName
-@onready var player_hp_bar: ProgressBar = $Root/MainVBox/PlayerArea/PlayerInfo/PlayerHP
-@onready var player_rage_bar: ProgressBar = $Root/MainVBox/PlayerArea/PlayerInfo/PlayerRage
+@onready var player_name_label: Label = $Root/MainVBox/BattleField/PlayerSide/PlayerName
+@onready var player_hp_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerHP
+@onready var player_rage_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerRage
+@onready var player_status_label: Label = $Root/MainVBox/BattleField/PlayerSide/PlayerStatus
+@onready var player_sprite: TextureRect = $Root/MainVBox/BattleField/PlayerSide/PlayerSprite
 
-@onready var enemy_name_label: Label = $Root/MainVBox/EnemyArea/EnemyInfo/EnemyName
-@onready var enemy_hp_bar: ProgressBar = $Root/MainVBox/EnemyArea/EnemyInfo/EnemyHP
-@onready var enemy_rage_bar: ProgressBar = $Root/MainVBox/EnemyArea/EnemyInfo/EnemyRage
+@onready var enemy_name_label: Label = $Root/MainVBox/BattleField/EnemySide/EnemyName
+@onready var enemy_hp_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyHP
+@onready var enemy_rage_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyRage
+@onready var enemy_status_label: Label = $Root/MainVBox/BattleField/EnemySide/EnemyStatus
+@onready var enemy_sprite: TextureRect = $Root/MainVBox/BattleField/EnemySide/EnemySprite
 
-@onready var enemy_sprite: TextureRect = $Root/MainVBox/EnemyArea/EnemySprite
-@onready var player_sprite: TextureRect = $Root/MainVBox/PlayerArea/PlayerSprite
+@onready var battle_field: HBoxContainer = $Root/MainVBox/BattleField
+@onready var middle_status: VBoxContainer = $Root/MainVBox/BattleField/MiddleStatus
+@onready var player_side: VBoxContainer = $Root/MainVBox/BattleField/PlayerSide
+@onready var enemy_side: VBoxContainer = $Root/MainVBox/BattleField/EnemySide
 
-@onready var battle_log: RichTextLabel = $Root/MainVBox/BattleLog
-@onready var skill_buttons: GridContainer = $Root/MainVBox/SkillButtons
-@onready var back_button: Button = $Root/MainVBox/BackToMapButton
+@onready var weather_label: Label = $Root/MainVBox/BattleField/MiddleStatus/WeatherLabel
+@onready var round_label: Label = $Root/MainVBox/BattleField/MiddleStatus/RoundLabel
+@onready var hint_label: Label = $Root/MainVBox/BattleField/MiddleStatus/HintLabel
+
+@onready var battle_log: RichTextLabel = $Root/MainVBox/BottomPanel/BattleLog
+@onready var skill_buttons: GridContainer = $Root/MainVBox/BottomPanel/SkillButtons
+
+@onready var switch_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/SwitchButton
+@onready var item_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/ItemButton
+@onready var capture_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/CaptureButton
+@onready var escape_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/EscapeButton
+@onready var back_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/BackToMapButton
 
 func _ready() -> void:
 	back_button.pressed.connect(_on_back_to_map_pressed)
+	switch_button.pressed.connect(_on_switch_pressed)
+	item_button.pressed.connect(_on_item_pressed)
+	capture_button.pressed.connect(_on_capture_pressed)
+	escape_button.pressed.connect(_on_escape_pressed)
 	
 	setup_layout()
 	setup_test_battle()
@@ -35,6 +54,7 @@ func setup_test_battle() -> void:
 	var skill_2 = BattleSkill.new("藤蔓打击", "physical", 75, 15, "造成草木伤害。")
 	var skill_3 = BattleSkill.new("生长", "status", 0, 20, "恢复少量体力。")
 	var skill_4 = BattleSkill.new("森之怒", "special", 110, 35, "强力草木攻击。")
+	var skill_5 = BattleSkill.new("森罗万象", "special", 150, 100, "消耗全部怒气的必杀技。")
 
 	player = BattleCreature.new(
 		"小叶兽",
@@ -45,7 +65,8 @@ func setup_test_battle() -> void:
 		65,
 		65,
 		70,
-		[skill_1, skill_2, skill_3, skill_4]
+		[skill_1, skill_2, skill_3, skill_4, skill_5],
+		"res://assets/sprites/creatures/xiaoyeshou.png"
 	)
 
 	var e_skill_1 = BattleSkill.new("撞击", "physical", 40, 0, "基础攻击。")
@@ -183,20 +204,68 @@ func refresh_ui() -> void:
 	refresh_skill_buttons()
 
 func setup_layout() -> void:
-	skill_buttons.columns = 2
+	# 中间信息尺寸
+	battle_field.custom_minimum_size = Vector2(900, 360)
+	battle_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	battle_field.size_flags_vertical = Control.SIZE_FILL
+	battle_field.add_theme_constant_override("separation", 40)
 
-	for child in skill_buttons.get_children():
-		var button := child as Button
-		if button:
-			button.custom_minimum_size = Vector2(240, 64)
+	player_side.custom_minimum_size = Vector2(280, 340)
+	middle_status.custom_minimum_size = Vector2(240, 340)
+	enemy_side.custom_minimum_size = Vector2(280, 340)
 
-	player_hp_bar.custom_minimum_size = Vector2(320, 24)
-	enemy_hp_bar.custom_minimum_size = Vector2(320, 24)
+	player_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	enemy_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle_status.size_flags_horizontal = Control.SIZE_FILL
+
+	middle_status.add_theme_constant_override("separation", 12)
+	
+	# 立绘固定尺寸
+	player_sprite.custom_minimum_size = Vector2(260, 240)
+	enemy_sprite.custom_minimum_size = Vector2(260, 240)
+
+	player_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	enemy_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+
+	player_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	enemy_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+
+	player_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# 血条、怒气条固定尺寸
+	player_hp_bar.custom_minimum_size = Vector2(240, 22)
+	enemy_hp_bar.custom_minimum_size = Vector2(240, 22)
 
 	player_rage_bar.custom_minimum_size = Vector2(220, 18)
 	enemy_rage_bar.custom_minimum_size = Vector2(220, 18)
 
-	battle_log.custom_minimum_size = Vector2(600, 180)
+	# 日志固定大小，只在内部滚动
+	battle_log.custom_minimum_size = Vector2(360, 180)
+	battle_log.scroll_active = true
+	battle_log.scroll_following = true
+
+	# 技能栏
+	skill_buttons.columns = 2
+	skill_buttons.custom_minimum_size = Vector2(360, 180)
+
+	for child in skill_buttons.get_children():
+		var button := child as Button
+		if button != null:
+			button.custom_minimum_size = Vector2(170, 52)
+
+	# 操作按钮
+	var action_buttons: Array[Button] = [
+		switch_button,
+		item_button,
+		capture_button,
+		escape_button,
+		back_button
+	]
+
+	for button in action_buttons:
+		if button != null:
+			button.custom_minimum_size = Vector2(140, 32)
 
 func refresh_skill_buttons() -> void:
 	for i in range(skill_buttons.get_child_count()):
@@ -222,3 +291,15 @@ func add_log(text: String) -> void:
 
 func _on_back_to_map_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/map/WorldMap.tscn")
+	
+func _on_switch_pressed() -> void:
+	add_log("换精灵功能还没有实现。")
+
+func _on_item_pressed() -> void:
+	add_log("道具功能还没有实现。")
+
+func _on_capture_pressed() -> void:
+	add_log("捕捉功能还没有实现。")
+
+func _on_escape_pressed() -> void:
+	add_log("你尝试逃跑，但当前测试战斗暂不允许逃跑。")

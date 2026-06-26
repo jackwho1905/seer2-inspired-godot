@@ -19,71 +19,109 @@ offset_bottom = 86.0
 [node name="MainVBox" type="VBoxContainer" parent="Root" unique_id=727486194]
 layout_mode = 2
 
-[node name="EnemyArea" type="HBoxContainer" parent="Root/MainVBox" unique_id=1640715960]
+[node name="BattleField" type="HBoxContainer" parent="Root/MainVBox" unique_id=1606995145]
 layout_mode = 2
 
-[node name="EnemySprite" type="TextureRect" parent="Root/MainVBox/EnemyArea" unique_id=1639037136]
-custom_minimum_size = Vector2(220, 180)
-custom_maximum_size = Vector2(260, 220)
-layout_mode = 2
-texture = ExtResource("2_vd1me")
-
-[node name="EnemyInfo" type="VBoxContainer" parent="Root/MainVBox/EnemyArea" unique_id=1532481593]
+[node name="PlayerSide" type="VBoxContainer" parent="Root/MainVBox/BattleField" unique_id=681605807]
 layout_mode = 2
 
-[node name="EnemyName" type="Label" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=663882456]
+[node name="PlayerName" type="Label" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1146791284]
 layout_mode = 2
 
-[node name="EnemyHP" type="ProgressBar" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=395984632]
+[node name="PlayerHP" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=229007437]
 custom_minimum_size = Vector2(320, 24)
 layout_mode = 2
 
-[node name="EnemyRage" type="ProgressBar" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=1255814132]
+[node name="PlayerRage" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=753777328]
 custom_minimum_size = Vector2(220, 18)
 layout_mode = 2
 
-[node name="BattleLog" type="RichTextLabel" parent="Root/MainVBox" unique_id=2039252472]
+[node name="PlayerStatus" type="Label" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1320645931]
 layout_mode = 2
 
-[node name="PlayerArea" type="HBoxContainer" parent="Root/MainVBox" unique_id=2115496254]
-layout_mode = 2
-
-[node name="PlayerInfo" type="VBoxContainer" parent="Root/MainVBox/PlayerArea" unique_id=1156254138]
-layout_mode = 2
-
-[node name="PlayerName" type="Label" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=1146791284]
-layout_mode = 2
-
-[node name="PlayerHP" type="ProgressBar" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=229007437]
-custom_minimum_size = Vector2(320, 24)
-layout_mode = 2
-
-[node name="PlayerRage" type="ProgressBar" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=753777328]
-custom_minimum_size = Vector2(220, 18)
-layout_mode = 2
-
-[node name="PlayerSprite" type="TextureRect" parent="Root/MainVBox/PlayerArea" unique_id=883346065]
+[node name="PlayerSprite" type="TextureRect" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=883346065]
 custom_minimum_size = Vector2(220, 180)
 custom_maximum_size = Vector2(260, 220)
 layout_mode = 2
 texture = ExtResource("3_t3o3d")
 
-[node name="SkillButtons" type="GridContainer" parent="Root/MainVBox" unique_id=1056450617]
+[node name="MiddleStatus" type="VBoxContainer" parent="Root/MainVBox/BattleField" unique_id=849869907]
+layout_mode = 2
+
+[node name="WeatherLabel" type="Label" parent="Root/MainVBox/BattleField/MiddleStatus" unique_id=1812105180]
+layout_mode = 2
+text = "天气："
+
+[node name="RoundLabel" type="Label" parent="Root/MainVBox/BattleField/MiddleStatus" unique_id=1330109668]
+layout_mode = 2
+text = "轮数："
+
+[node name="HintLabel" type="Label" parent="Root/MainVBox/BattleField/MiddleStatus" unique_id=1346963804]
+layout_mode = 2
+
+[node name="EnemySide" type="VBoxContainer" parent="Root/MainVBox/BattleField" unique_id=136018751]
+layout_mode = 2
+
+[node name="EnemyName" type="Label" parent="Root/MainVBox/BattleField/EnemySide" unique_id=663882456]
+layout_mode = 2
+
+[node name="EnemyHP" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide" unique_id=395984632]
+custom_minimum_size = Vector2(320, 24)
+layout_mode = 2
+
+[node name="EnemyRage" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1255814132]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+
+[node name="EnemyStatus" type="Label" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1850835626]
+layout_mode = 2
+
+[node name="EnemySprite" type="TextureRect" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1639037136]
+custom_minimum_size = Vector2(220, 180)
+custom_maximum_size = Vector2(260, 220)
+layout_mode = 2
+texture = ExtResource("2_vd1me")
+
+[node name="BottomPanel" type="HBoxContainer" parent="Root/MainVBox" unique_id=1828120586]
+layout_mode = 2
+
+[node name="BattleLog" type="RichTextLabel" parent="Root/MainVBox/BottomPanel" unique_id=2039252472]
+layout_mode = 2
+
+[node name="SkillButtons" type="GridContainer" parent="Root/MainVBox/BottomPanel" unique_id=1056450617]
 layout_mode = 2
 columns = 2
 
-[node name="SkillButton1" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=1659441550]
+[node name="SkillButton1" type="Button" parent="Root/MainVBox/BottomPanel/SkillButtons" unique_id=1659441550]
 layout_mode = 2
 
-[node name="SkillButton2" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=197567856]
+[node name="SkillButton2" type="Button" parent="Root/MainVBox/BottomPanel/SkillButtons" unique_id=197567856]
 layout_mode = 2
 
-[node name="SkillButton3" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=1630643742]
+[node name="SkillButton3" type="Button" parent="Root/MainVBox/BottomPanel/SkillButtons" unique_id=1630643742]
 layout_mode = 2
 
-[node name="SkillButton4" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=921315700]
+[node name="SkillButton4" type="Button" parent="Root/MainVBox/BottomPanel/SkillButtons" unique_id=921315700]
 layout_mode = 2
 
-[node name="BackToMapButton" type="Button" parent="Root/MainVBox" unique_id=323976668]
+[node name="SkillButton5" type="Button" parent="Root/MainVBox/BottomPanel/SkillButtons" unique_id=1058523164]
+layout_mode = 2
+
+[node name="ActionPanel" type="VBoxContainer" parent="Root/MainVBox/BottomPanel" unique_id=242981218]
+layout_mode = 2
+
+[node name="SwitchButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=755861901]
+layout_mode = 2
+
+[node name="ItemButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=153844779]
+layout_mode = 2
+
+[node name="CaptureButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=225475237]
+layout_mode = 2
+
+[node name="EscapeButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=253245948]
+layout_mode = 2
+
+[node name="BackToMapButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=1658113386]
 layout_mode = 2
 text = "返回地图"

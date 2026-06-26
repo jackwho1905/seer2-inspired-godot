@@ -15,6 +15,9 @@ var speed: int
 
 var skills: Array
 
+var portrait_path: String
+
+
 func _init(
 	p_name: String,
 	p_element: String,
@@ -24,7 +27,8 @@ func _init(
 	p_def: int,
 	p_sp_def: int,
 	p_speed: int,
-	p_skills: Array
+	p_skills: Array,
+	p_portrait_path: String = ""
 ) -> void:
 	name = p_name
 	element = p_element
@@ -39,6 +43,8 @@ func _init(
 	speed = p_speed
 
 	skills = p_skills
+	portrait_path = p_portrait_path
+
 
 func is_dead() -> bool:
 	return hp <= 0
