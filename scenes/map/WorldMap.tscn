@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://tlba862mqxqg"]
+
+[ext_resource type="Script" uid="uid://chbv24tls8vsf" path="res://scripts/map/WorldMap.gd" id="1_05sse"]
+
+[node name="WorldMap" type="Control" unique_id=1481665388]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_05sse")
+
+[node name="Root" type="VBoxContainer" parent="." unique_id=256580758]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TitleLabel" type="Label" parent="Root" unique_id=1087612564]
+layout_mode = 2
+text = "草木氏族地图测试"
+
+[node name="TestBattleButton" type="Button" parent="Root" unique_id=1898876510]
+layout_mode = 2
+text = "进入测试战斗"

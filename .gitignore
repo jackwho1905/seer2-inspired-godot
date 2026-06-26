@@ -1,0 +1,29 @@
+# Godot 4 generated/editor cache
+.godot/
+
+# Godot 3 legacy import cache
+.import/
+
+# Exported builds
+build/
+exports/
+dist/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+
+# C# / .NET Godot projects, only relevant if later use C#
+.mono/
+bin/
+obj/

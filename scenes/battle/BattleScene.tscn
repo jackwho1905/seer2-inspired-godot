@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://b80xjrqs6lx11"]
+
+[ext_resource type="Script" uid="uid://0f5r30usvntj" path="res://scripts/battle/BattleScene.gd" id="1_1dyl0"]
+[ext_resource type="Texture2D" uid="uid://cs2eniq0jh2uc" path="res://assets/sprites/creatures/yinggushou.png" id="2_vd1me"]
+[ext_resource type="Texture2D" uid="uid://dw5qgedt0rg18" path="res://assets/sprites/creatures/xiaoyeshou.png" id="3_t3o3d"]
+
+[node name="BattleScene" type="Control" unique_id=2005629823]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_1dyl0")
+
+[node name="Root" type="MarginContainer" parent="." unique_id=1016407726]
+layout_mode = 0
+offset_right = 549.0
+offset_bottom = 86.0
+
+[node name="MainVBox" type="VBoxContainer" parent="Root" unique_id=727486194]
+layout_mode = 2
+
+[node name="EnemyArea" type="HBoxContainer" parent="Root/MainVBox" unique_id=1640715960]
+layout_mode = 2
+
+[node name="EnemySprite" type="TextureRect" parent="Root/MainVBox/EnemyArea" unique_id=1639037136]
+custom_minimum_size = Vector2(220, 180)
+custom_maximum_size = Vector2(260, 220)
+layout_mode = 2
+texture = ExtResource("2_vd1me")
+
+[node name="EnemyInfo" type="VBoxContainer" parent="Root/MainVBox/EnemyArea" unique_id=1532481593]
+layout_mode = 2
+
+[node name="EnemyName" type="Label" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=663882456]
+layout_mode = 2
+
+[node name="EnemyHP" type="ProgressBar" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=395984632]
+custom_minimum_size = Vector2(320, 24)
+layout_mode = 2
+
+[node name="EnemyRage" type="ProgressBar" parent="Root/MainVBox/EnemyArea/EnemyInfo" unique_id=1255814132]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+
+[node name="BattleLog" type="RichTextLabel" parent="Root/MainVBox" unique_id=2039252472]
+layout_mode = 2
+
+[node name="PlayerArea" type="HBoxContainer" parent="Root/MainVBox" unique_id=2115496254]
+layout_mode = 2
+
+[node name="PlayerInfo" type="VBoxContainer" parent="Root/MainVBox/PlayerArea" unique_id=1156254138]
+layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=1146791284]
+layout_mode = 2
+
+[node name="PlayerHP" type="ProgressBar" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=229007437]
+custom_minimum_size = Vector2(320, 24)
+layout_mode = 2
+
+[node name="PlayerRage" type="ProgressBar" parent="Root/MainVBox/PlayerArea/PlayerInfo" unique_id=753777328]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+
+[node name="PlayerSprite" type="TextureRect" parent="Root/MainVBox/PlayerArea" unique_id=883346065]
+custom_minimum_size = Vector2(220, 180)
+custom_maximum_size = Vector2(260, 220)
+layout_mode = 2
+texture = ExtResource("3_t3o3d")
+
+[node name="SkillButtons" type="GridContainer" parent="Root/MainVBox" unique_id=1056450617]
+layout_mode = 2
+columns = 2
+
+[node name="SkillButton1" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=1659441550]
+layout_mode = 2
+
+[node name="SkillButton2" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=197567856]
+layout_mode = 2
+
+[node name="SkillButton3" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=1630643742]
+layout_mode = 2
+
+[node name="SkillButton4" type="Button" parent="Root/MainVBox/SkillButtons" unique_id=921315700]
+layout_mode = 2
+
+[node name="BackToMapButton" type="Button" parent="Root/MainVBox" unique_id=323976668]
+layout_mode = 2
+text = "返回地图"
