@@ -28,12 +28,28 @@ layout_mode = 2
 [node name="PlayerName" type="Label" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1146791284]
 layout_mode = 2
 
-[node name="PlayerHP" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=229007437]
+[node name="PlayerHPRow" type="HBoxContainer" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1538846371]
+layout_mode = 2
+
+[node name="PlayerHP" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide/PlayerHPRow" unique_id=229007437]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 24)
 layout_mode = 2
 
-[node name="PlayerRage" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=753777328]
+[node name="PlayerHPText" type="Label" parent="Root/MainVBox/BattleField/PlayerSide/PlayerHPRow" unique_id=911783804]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayerRageRow" type="HBoxContainer" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1663964586]
+layout_mode = 2
+
+[node name="PlayerRage" type="ProgressBar" parent="Root/MainVBox/BattleField/PlayerSide/PlayerRageRow" unique_id=753777328]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+
+[node name="PlayerRageText" type="Label" parent="Root/MainVBox/BattleField/PlayerSide/PlayerRageRow" unique_id=1656037971]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PlayerStatusPanel" type="VBoxContainer" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1562181363]
@@ -78,12 +94,28 @@ layout_mode = 2
 [node name="EnemyName" type="Label" parent="Root/MainVBox/BattleField/EnemySide" unique_id=663882456]
 layout_mode = 2
 
-[node name="EnemyHP" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide" unique_id=395984632]
+[node name="EnemyHPRow" type="HBoxContainer" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1713549271]
+layout_mode = 2
+
+[node name="EnemyHP" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide/EnemyHPRow" unique_id=395984632]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 24)
 layout_mode = 2
 
-[node name="EnemyRage" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1255814132]
+[node name="EnemyHPText" type="Label" parent="Root/MainVBox/BattleField/EnemySide/EnemyHPRow" unique_id=1591407572]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EnemyRageRow" type="HBoxContainer" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1087892649]
+layout_mode = 2
+
+[node name="EnemyRage" type="ProgressBar" parent="Root/MainVBox/BattleField/EnemySide/EnemyRageRow" unique_id=1255814132]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+
+[node name="EnemyRageText" type="Label" parent="Root/MainVBox/BattleField/EnemySide/EnemyRageRow" unique_id=624841681]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="EnemyStatusPanel" type="VBoxContainer" parent="Root/MainVBox/BattleField/EnemySide" unique_id=462914051]

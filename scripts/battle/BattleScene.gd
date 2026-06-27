@@ -3,15 +3,24 @@ extends Control
 var player: BattleCreature
 var enemy: BattleCreature
 var battle_finished: bool = false
+var current_weather: String = "none"
+
+@onready var player_hp_text: Label = %PlayerHPText
+@onready var player_rage_text: Label = %PlayerRageText
+
+@onready var enemy_hp_text: Label = %EnemyHPText
+@onready var enemy_rage_text: Label = %EnemyRageText
+
+@onready var player_hp_bar: ProgressBar = %PlayerHP
+@onready var player_rage_bar: ProgressBar = %PlayerRage
+
+@onready var enemy_hp_bar: ProgressBar = %EnemyHP
+@onready var enemy_rage_bar: ProgressBar = %EnemyRage
 
 @onready var player_name_label: Label = $Root/MainVBox/BattleField/PlayerSide/PlayerName
-@onready var player_hp_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerHP
-@onready var player_rage_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerRage
 @onready var player_sprite: TextureRect = $Root/MainVBox/BattleField/PlayerSide/PlayerSprite
 
 @onready var enemy_name_label: Label = $Root/MainVBox/BattleField/EnemySide/EnemyName
-@onready var enemy_hp_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyHP
-@onready var enemy_rage_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyRage
 @onready var enemy_sprite: TextureRect = $Root/MainVBox/BattleField/EnemySide/EnemySprite
 
 @onready var player_stat_row: HFlowContainer = %PlayerStatRow
@@ -78,8 +87,9 @@ func setup_test_battle() -> void:
 		"category": "physical",
 		"power": 75,
 		"rage_cost": 15,
-		"description": "造成草木伤害。",
-		"learn_level": 8
+		"description": "造成草木伤害。测试用：命中后附加烧伤。",
+		"learn_level": 8,
+		"effect_ids": ["apply_burn"]
 	})
 
 	var skill_3 = BattleSkill.new({
@@ -121,39 +131,60 @@ func setup_test_battle() -> void:
 		"instance_id": "test_player_001",
 		"species_id": "leaf_beast",
 		"form_id": "leaf_beast_basic",
+
 		"name": "小叶兽",
 		"element": "草木",
-		"level": 12,
+		"level": 10,
 
-		"max_hp": 220,
-		"atk": 80,
-		"sp_atk": 75,
-		"def": 65,
-		"sp_def": 65,
-		"speed": 70,
+		"base_hp": 520,
+		"base_atk": 480,
+		"base_sp_atk": 430,
+		"base_def": 450,
+		"base_sp_def": 420,
+		"base_speed": 460,
 
-		"base_hp": 80,
-		"base_atk": 65,
-		"base_sp_atk": 60,
-		"base_def": 55,
-		"base_sp_def": 55,
-		"base_speed": 60,
-
-		"personality": "勇敢",
-		"aptitude": {
-			"hp": 1.0,
-			"atk": 1.05,
-			"sp_atk": 1.0,
-			"def": 1.0,
-			"sp_def": 1.0,
-			"speed": 0.95
+		"iv": {
+			"hp": 31,
+			"atk": 31,
+			"def": 31,
+			"sp_atk": 31,
+			"sp_def": 31,
+			"speed": 31
 		},
 
-		"skills": [skill_1, skill_2, skill_3, skill_4, skill_5],
+		"ev": {
+			"hp": 0,
+			"atk": 0,
+			"def": 0,
+			"sp_atk": 0,
+			"sp_def": 0,
+			"speed": 0
+		},
+
+		"nature_mod": {
+			"atk": 1.0,
+			"def": 1.0,
+			"sp_atk": 1.0,
+			"sp_def": 1.0,
+			"speed": 1.0
+		},
+
+		"personality": "平衡",
+
+		"skills": [
+			skill_1,
+			skill_2,
+			skill_3,
+			skill_4,
+			skill_5
+		],
+
 		"portrait_path": "res://assets/sprites/creatures/xiaoyeshou.png",
 
 		"trait_ids": ["grass_beginner"],
-		"tags": ["starter", "grass_family"]
+		"tags": ["starter", "grass_family"],
+
+		"custom_data": {}
 	})
 
 	var e_skill_1 = BattleSkill.new({
@@ -220,39 +251,43 @@ func setup_test_battle() -> void:
 		"form_id": "shadow_mushroom_basic",
 
 		"name": "影菇兽",
-		"nickname": "",
 		"element": "暗影",
 		"level": 10,
 
-		"max_hp": 200,
-		"hp": 200,
-		"rage": 20,
+		"base_hp": 500,
+		"base_atk": 470,
+		"base_sp_atk": 440,
+		"base_def": 420,
+		"base_sp_def": 420,
+		"base_speed": 430,
 
-		"atk": 78,
-		"sp_atk": 70,
-		"def": 60,
-		"sp_def": 60,
-		"speed": 60,
+		"iv": {
+			"hp": 31,
+			"atk": 31,
+			"def": 31,
+			"sp_atk": 31,
+			"sp_def": 31,
+			"speed": 31
+		},
 
-		"base_hp": 75,
-		"base_atk": 65,
-		"base_sp_atk": 60,
-		"base_def": 55,
-		"base_sp_def": 55,
-		"base_speed": 55,
+		"ev": {
+			"hp": 0,
+			"atk": 0,
+			"def": 0,
+			"sp_atk": 0,
+			"sp_def": 0,
+			"speed": 0
+		},
 
-		"personality": "阴沉",
-
-		"aptitude": {
-			"hp": 1.0,
+		"nature_mod": {
 			"atk": 1.0,
-			"sp_atk": 1.0,
 			"def": 1.0,
+			"sp_atk": 1.0,
 			"sp_def": 1.0,
 			"speed": 1.0
 		},
 
-		"star_soul": {},
+		"personality": "阴沉",
 
 		"skills": [
 			e_skill_1,
@@ -264,15 +299,8 @@ func setup_test_battle() -> void:
 
 		"portrait_path": "res://assets/sprites/creatures/yinggushou.png",
 
-		"trait_ids": [
-			"shadow_spore"
-		],
-
-		"tags": [
-			"wild",
-			"shadow_family",
-			"mushroom_family"
-		],
+		"trait_ids": ["shadow_spore"],
+		"tags": ["wild", "shadow_family", "mushroom_family"],
 
 		"custom_data": {
 			"capture_rate": 45,
@@ -282,6 +310,28 @@ func setup_test_battle() -> void:
 
 	add_log("你派出了 %s！" % player.name)
 	add_log("野生的 %s 出现了！" % enemy.name)
+	
+	add_log("%s Lv.%d：HP %d，物攻 %d，物防 %d，特攻 %d，特防 %d，速度 %d。" % [
+		player.name,
+		player.level,
+		player.max_hp,
+		player.atk,
+		player.def,
+		player.sp_atk,
+		player.sp_def,
+		player.speed
+	])
+
+	add_log("%s Lv.%d：HP %d，物攻 %d，物防 %d，特攻 %d，特防 %d，速度 %d。" % [
+		enemy.name,
+		enemy.level,
+		enemy.max_hp,
+		enemy.atk,
+		enemy.def,
+		enemy.sp_atk,
+		enemy.sp_def,
+		enemy.speed
+	])
 	
 	player.stat_stages["atk"] = 1
 	player.stat_stages["speed"] = -1
@@ -354,19 +404,59 @@ func on_player_skill(index: int) -> void:
 
 	refresh_ui()
 
-
+# 敌人ai
 func enemy_turn() -> void:
 	if battle_finished:
 		return
 
-	var skill: BattleSkill = enemy.skills[0]
-
-	if enemy.rage >= 20 and enemy.skills.size() > 1:
-		skill = enemy.skills[1]
-
+	var skill: BattleSkill = choose_enemy_skill()
 	use_skill(enemy, player, skill)
+	
+func choose_enemy_skill() -> BattleSkill:
+	var ai_style: String = str(enemy.get_custom_value("ai_style", "normal"))
 
+	match ai_style:
+		"aggressive":
+			return choose_enemy_skill_aggressive()
 
+		"conservative":
+			return choose_enemy_skill_conservative()
+
+		_:
+			return choose_enemy_skill_normal()
+			
+func choose_enemy_skill_normal() -> BattleSkill:
+	var available_skills: Array[BattleSkill] = []
+
+	for skill in enemy.skills:
+		if enemy.rage >= skill.rage_cost:
+			available_skills.append(skill)
+
+	if available_skills.size() == 0:
+		return enemy.skills[0]
+
+	return available_skills[randi() % available_skills.size()]
+	
+func choose_enemy_skill_aggressive() -> BattleSkill:
+	var best_skill: BattleSkill = enemy.skills[0]
+
+	for skill in enemy.skills:
+		if enemy.rage < skill.rage_cost:
+			continue
+
+		if skill.power > best_skill.power:
+			best_skill = skill
+
+	return best_skill
+	
+func choose_enemy_skill_conservative() -> BattleSkill:
+	for skill in enemy.skills:
+		if skill.category == "status" and enemy.rage >= skill.rage_cost:
+			return skill
+
+	return choose_enemy_skill_normal()
+
+# 使用技能
 func use_skill(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> void:
 	attacker.rage -= skill.rage_cost
 	attacker.rage = max(attacker.rage, 0)
@@ -385,6 +475,8 @@ func use_skill(attacker: BattleCreature, defender: BattleCreature, skill: Battle
 
 	var damage := calc_damage(attacker, defender, skill)
 	defender.hp = max(0, defender.hp - damage)
+	
+	apply_skill_effects(attacker, defender, skill)
 
 	attacker.rage = min(100, attacker.rage + 8)
 	defender.rage = min(100, defender.rage + 6)
@@ -396,25 +488,235 @@ func use_skill(attacker: BattleCreature, defender: BattleCreature, skill: Battle
 		damage
 	])
 
+func apply_skill_effects(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> void:
+	for effect_id in skill.effect_ids:
+		apply_one_skill_effect(str(effect_id), attacker, defender, skill)
+
+	apply_trait_after_skill(attacker, defender, skill)
+		
+func apply_one_skill_effect(
+	effect_id: String,
+	attacker: BattleCreature,
+	defender: BattleCreature,
+	skill: BattleSkill
+) -> void:
+	match effect_id:
+		"apply_burn":
+			add_abnormal_status(defender, {
+				"id": "burn",
+				"name": "烧伤",
+				"description": "每回合损失少量体力，物理攻击造成的伤害降低。"
+			})
+			add_log("%s 陷入了烧伤状态！" % defender.name)
+
+		"apply_drowning":
+			add_abnormal_status(defender, {
+				"id": "drowning",
+				"name": "溺水",
+				"description": "每回合损失少量体力，并可能降低速度。"
+			})
+			add_log("%s 陷入了溺水状态！" % defender.name)
+
+		"lower_speed":
+			change_stat_stage(defender, "speed", -1)
+			add_log("%s 的速度下降了！" % defender.name)
+
+		"raise_atk":
+			change_stat_stage(attacker, "atk", 1)
+			add_log("%s 的物攻提升了！" % attacker.name)
+
+		"vine_mark":
+			add_special_effect(defender, {
+				"id": "vine_mark",
+				"name": "藤蔓印记",
+				"description": "受到草木系技能攻击时，额外受到伤害。",
+				"duration": 3,
+				"stacks": 1
+			})
+			add_log("%s 被附加了藤蔓印记！" % defender.name)
+
+		_:
+			add_log("未实现的技能效果：%s" % effect_id)
+			
+func add_abnormal_status(creature: BattleCreature, status: Dictionary) -> void:
+	var status_id: String = str(status.get("id", ""))
+
+	for existing in creature.abnormal_statuses:
+		if str(existing.get("id", "")) == status_id:
+			return
+
+	creature.abnormal_statuses.append(status)
+	
+func add_special_effect(creature: BattleCreature, effect: Dictionary) -> void:
+	var effect_id: String = str(effect.get("id", ""))
+
+	for existing in creature.special_effects:
+		if str(existing.get("id", "")) == effect_id:
+			var old_stacks: int = int(existing.get("stacks", 1))
+			existing["stacks"] = old_stacks + int(effect.get("stacks", 1))
+
+			if effect.has("duration"):
+				existing["duration"] = effect["duration"]
+
+			return
+
+	creature.special_effects.append(effect)
+	
+func apply_trait_after_skill(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> void:
+	if attacker.has_trait("shadow_spore") and skill.element == "暗影":
+		if randf() < 0.25:
+			add_special_effect(defender, {
+				"id": "shadow_corrosion",
+				"name": "暗影侵蚀",
+				"description": "受到暗影力量侵蚀，回合结束时损失怒气。",
+				"duration": 2,
+				"stacks": 1
+			})
+			add_log("%s 的特性触发：%s 被暗影侵蚀！" % [
+				attacker.name,
+				defender.name
+			])
+	
+func change_stat_stage(creature: BattleCreature, stat_key: String, delta: int) -> void:
+	var old_value: int = int(creature.stat_stages.get(stat_key, 0))
+	var new_value: int = clamp(old_value + delta, -6, 6)
+	creature.stat_stages[stat_key] = new_value
 
 func calc_damage(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> int:
-	var attack_value: int
-	var defense_value: int
+	if skill.power <= 0:
+		return 0
 
-	if skill.category == "special":
-		attack_value = attacker.sp_atk
-		defense_value = defender.sp_def
-	else:
-		attack_value = attacker.atk
-		defense_value = defender.def
+	var attack_value: int = get_effective_attack_value(attacker, skill)
+	var defense_value: int = get_effective_defense_value(defender, skill)
 
-	var safe_defense: int = max(1, defense_value)
-	var base_damage: float = float(skill.power) * float(attack_value) / float(safe_defense)
-	var random_factor: float = randf_range(0.9, 1.1)
-	var final_damage: int = int(base_damage * random_factor)
+	var level_factor: float = attacker.level * 0.4 + 2.0
+
+	var base_damage: float = (
+		level_factor
+		* float(skill.power)
+		* float(attack_value)
+		/ float(max(1, defense_value))
+		/ 50.0
+		+ 2.0
+	)
+
+	var element_factor: float = get_element_factor(skill.element, defender.element)
+	var same_element_bonus: float = get_same_element_bonus(attacker, skill)
+	var weather_factor: float = get_weather_damage_factor(attacker, defender, skill)
+	var special_factor: float = get_special_damage_factor(attacker, defender, skill)
+	var random_factor: float = randf_range(0.85, 1.0)
+
+	var final_damage: int = int(
+		base_damage
+		* element_factor
+		* same_element_bonus
+		* weather_factor
+		* special_factor
+		* random_factor
+	)
 
 	return max(1, final_damage)
+	
+func get_effective_attack_value(attacker: BattleCreature, skill: BattleSkill) -> int:
+	var stat_key: String
+	var base_value: int
 
+	if skill.category == "special":
+		stat_key = "sp_atk"
+		base_value = attacker.sp_atk
+	else:
+		stat_key = "atk"
+		base_value = attacker.atk
+
+	var stage: int = int(attacker.stat_stages.get(stat_key, 0))
+	var stage_factor: float = get_stage_factor(stage)
+
+	return max(1, int(base_value * stage_factor))
+
+
+func get_effective_defense_value(defender: BattleCreature, skill: BattleSkill) -> int:
+	var stat_key: String
+	var base_value: int
+
+	if skill.category == "special":
+		stat_key = "sp_def"
+		base_value = defender.sp_def
+	else:
+		stat_key = "def"
+		base_value = defender.def
+
+	var stage: int = int(defender.stat_stages.get(stat_key, 0))
+	var stage_factor: float = get_stage_factor(stage)
+
+	return max(1, int(base_value * stage_factor))
+
+
+func get_stage_factor(stage: int) -> float:
+	stage = clamp(stage, -6, 6)
+
+	if stage >= 0:
+		return float(2 + stage) / 2.0
+	else:
+		return 2.0 / float(2 - stage)
+		
+func get_element_factor(skill_element: String, defender_element: String) -> float:
+	if skill_element == "火" and defender_element == "草木":
+		return 2.0
+	if skill_element == "草木" and defender_element == "水":
+		return 2.0
+	if skill_element == "水" and defender_element == "火":
+		return 2.0
+
+	if skill_element == "草木" and defender_element == "火":
+		return 0.5
+	if skill_element == "火" and defender_element == "水":
+		return 0.5
+	if skill_element == "水" and defender_element == "草木":
+		return 0.5
+
+	return 1.0
+	
+func get_same_element_bonus(attacker: BattleCreature, skill: BattleSkill) -> float:
+	if skill.element == attacker.element:
+		return 1.2
+
+	return 1.0
+	
+func get_weather_damage_factor(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> float:
+	match current_weather:
+		"sunny":
+			if skill.element == "火":
+				return 1.2
+			if skill.element == "水":
+				return 0.8
+
+		"rain":
+			if skill.element == "水":
+				return 1.2
+			if skill.element == "火":
+				return 0.8
+
+	return 1.0
+
+func get_special_damage_factor(attacker: BattleCreature, defender: BattleCreature, skill: BattleSkill) -> float:
+	var factor: float = 1.0
+
+	# 示例：小叶兽的草木新手特性，草木系技能增伤10%。
+	if attacker.has_trait("grass_beginner") and skill.element == "草木":
+		factor *= 1.1
+
+	# 示例：藤蔓印记。目标身上有藤蔓印记时，受到草木技能额外伤害。
+	for effect in defender.special_effects:
+		var effect_id: String = str(effect.get("id", ""))
+
+		match effect_id:
+			"vine_mark":
+				if skill.element == "草木":
+					var stacks: int = int(effect.get("stacks", 1))
+					factor *= 1.0 + 0.1 * stacks
+
+	return factor
+	
 
 func refresh_ui() -> void:
 	player_name_label.text = "%s Lv.%d（%s）" % [
@@ -431,14 +733,20 @@ func refresh_ui() -> void:
 
 	player_hp_bar.max_value = player.max_hp
 	player_hp_bar.value = player.hp
+	player_hp_text.text = "%d / %d" % [player.hp, player.max_hp]
+
 	player_rage_bar.max_value = 100
 	player_rage_bar.value = player.rage
+	player_rage_text.text = "%d / 100" % player.rage
 
 	enemy_hp_bar.max_value = enemy.max_hp
 	enemy_hp_bar.value = enemy.hp
+	enemy_hp_text.text = "%d / %d" % [enemy.hp, enemy.max_hp]
+
 	enemy_rage_bar.max_value = 100
 	enemy_rage_bar.value = enemy.rage
-
+	enemy_rage_text.text = "%d / 100" % enemy.rage
+	
 	if player.portrait_path != "":
 		player_sprite.texture = load(player.portrait_path)
 
@@ -602,11 +910,6 @@ func setup_layout() -> void:
 	enemy_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# 血条、怒气条、状态栏固定尺寸
-	player_hp_bar.custom_minimum_size = Vector2(240, 22)
-	enemy_hp_bar.custom_minimum_size = Vector2(240, 22)
-
-	player_rage_bar.custom_minimum_size = Vector2(220, 18)
-	enemy_rage_bar.custom_minimum_size = Vector2(220, 18)
 	
 	player_stat_row.custom_minimum_size = Vector2(240, 24)
 	player_abnormal_row.custom_minimum_size = Vector2(240, 24)
@@ -615,6 +918,24 @@ func setup_layout() -> void:
 	enemy_stat_row.custom_minimum_size = Vector2(240, 24)
 	enemy_abnormal_row.custom_minimum_size = Vector2(240, 24)
 	enemy_special_row.custom_minimum_size = Vector2(240, 48)
+	
+	player_hp_bar.show_percentage = false
+	enemy_hp_bar.show_percentage = false
+
+	player_rage_bar.show_percentage = false
+	enemy_rage_bar.show_percentage = false
+	
+	player_hp_text.custom_minimum_size = Vector2(80, 22)
+	enemy_hp_text.custom_minimum_size = Vector2(80, 22)
+
+	player_rage_text.custom_minimum_size = Vector2(80, 18)
+	enemy_rage_text.custom_minimum_size = Vector2(80, 18)
+	
+	player_hp_bar.custom_minimum_size = Vector2(180, 22)
+	enemy_hp_bar.custom_minimum_size = Vector2(180, 22)
+
+	player_rage_bar.custom_minimum_size = Vector2(180, 18)
+	enemy_rage_bar.custom_minimum_size = Vector2(180, 18)
 
 	# 日志固定大小，只在内部滚动
 	battle_log.custom_minimum_size = Vector2(360, 180)
