@@ -36,7 +36,20 @@ layout_mode = 2
 custom_minimum_size = Vector2(220, 18)
 layout_mode = 2
 
-[node name="PlayerStatus" type="Label" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1320645931]
+[node name="PlayerStatusPanel" type="VBoxContainer" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=1562181363]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayerStatRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/PlayerSide/PlayerStatusPanel" unique_id=812406583]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayerAbnormalRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/PlayerSide/PlayerStatusPanel" unique_id=1376827897]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayerSpecialRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/PlayerSide/PlayerStatusPanel" unique_id=1158338166]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PlayerSprite" type="TextureRect" parent="Root/MainVBox/BattleField/PlayerSide" unique_id=883346065]
@@ -73,7 +86,21 @@ layout_mode = 2
 custom_minimum_size = Vector2(220, 18)
 layout_mode = 2
 
-[node name="EnemyStatus" type="Label" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1850835626]
+[node name="EnemyStatusPanel" type="VBoxContainer" parent="Root/MainVBox/BattleField/EnemySide" unique_id=462914051]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EnemyStatRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/EnemySide/EnemyStatusPanel" unique_id=374380823]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EnemyAbnormalRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/EnemySide/EnemyStatusPanel" unique_id=486884138]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EnemySpecialRow" type="HFlowContainer" parent="Root/MainVBox/BattleField/EnemySide/EnemyStatusPanel" unique_id=1233286147]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="EnemySprite" type="TextureRect" parent="Root/MainVBox/BattleField/EnemySide" unique_id=1639037136]
@@ -125,3 +152,15 @@ layout_mode = 2
 [node name="BackToMapButton" type="Button" parent="Root/MainVBox/BottomPanel/ActionPanel" unique_id=1658113386]
 layout_mode = 2
 text = "返回地图"
+
+[node name="TooltipPanel" type="PanelContainer" parent="." unique_id=1959683574]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="TooltipLabel" type="Label" parent="TooltipPanel" unique_id=1624313111]
+unique_name_in_owner = true
+layout_mode = 2

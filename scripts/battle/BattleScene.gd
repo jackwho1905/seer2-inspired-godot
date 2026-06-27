@@ -7,14 +7,20 @@ var battle_finished: bool = false
 @onready var player_name_label: Label = $Root/MainVBox/BattleField/PlayerSide/PlayerName
 @onready var player_hp_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerHP
 @onready var player_rage_bar: ProgressBar = $Root/MainVBox/BattleField/PlayerSide/PlayerRage
-@onready var player_status_label: Label = $Root/MainVBox/BattleField/PlayerSide/PlayerStatus
 @onready var player_sprite: TextureRect = $Root/MainVBox/BattleField/PlayerSide/PlayerSprite
 
 @onready var enemy_name_label: Label = $Root/MainVBox/BattleField/EnemySide/EnemyName
 @onready var enemy_hp_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyHP
 @onready var enemy_rage_bar: ProgressBar = $Root/MainVBox/BattleField/EnemySide/EnemyRage
-@onready var enemy_status_label: Label = $Root/MainVBox/BattleField/EnemySide/EnemyStatus
 @onready var enemy_sprite: TextureRect = $Root/MainVBox/BattleField/EnemySide/EnemySprite
+
+@onready var player_stat_row: HFlowContainer = %PlayerStatRow
+@onready var player_abnormal_row: HFlowContainer = %PlayerAbnormalRow
+@onready var player_special_row: HFlowContainer = %PlayerSpecialRow
+
+@onready var enemy_stat_row: HFlowContainer = %EnemyStatRow
+@onready var enemy_abnormal_row: HFlowContainer = %EnemyAbnormalRow
+@onready var enemy_special_row: HFlowContainer = %EnemySpecialRow
 
 @onready var battle_field: HBoxContainer = $Root/MainVBox/BattleField
 @onready var middle_status: VBoxContainer = $Root/MainVBox/BattleField/MiddleStatus
@@ -34,6 +40,9 @@ var battle_finished: bool = false
 @onready var escape_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/EscapeButton
 @onready var back_button: Button = $Root/MainVBox/BottomPanel/ActionPanel/BackToMapButton
 
+@onready var tooltip_panel: PanelContainer = %TooltipPanel
+@onready var tooltip_label: Label = %TooltipLabel
+
 func _ready() -> void:
 	back_button.pressed.connect(_on_back_to_map_pressed)
 	switch_button.pressed.connect(_on_switch_pressed)
@@ -41,6 +50,7 @@ func _ready() -> void:
 	capture_button.pressed.connect(_on_capture_pressed)
 	escape_button.pressed.connect(_on_escape_pressed)
 	
+	setup_tooltip_panel()
 	setup_layout()
 	setup_test_battle()
 	bind_skill_buttons()
@@ -50,42 +60,261 @@ func _ready() -> void:
 
 
 func setup_test_battle() -> void:
-	var skill_1 = BattleSkill.new("重击", "physical", 45, 0, "基础攻击。")
-	var skill_2 = BattleSkill.new("藤蔓打击", "physical", 75, 15, "造成草木伤害。")
-	var skill_3 = BattleSkill.new("生长", "status", 0, 20, "恢复少量体力。")
-	var skill_4 = BattleSkill.new("森之怒", "special", 110, 35, "强力草木攻击。")
-	var skill_5 = BattleSkill.new("森罗万象", "special", 150, 100, "消耗全部怒气的必杀技。")
+	var skill_1 = BattleSkill.new({
+		"id": "heavy_hit",
+		"name": "重击",
+		"element": "普通",
+		"category": "physical",
+		"power": 45,
+		"rage_cost": 0,
+		"description": "基础攻击。",
+		"learn_level": 1
+	})
 
-	player = BattleCreature.new(
-		"小叶兽",
-		"草木",
-		220,
-		80,
-		75,
-		65,
-		65,
-		70,
-		[skill_1, skill_2, skill_3, skill_4, skill_5],
-		"res://assets/sprites/creatures/xiaoyeshou.png"
-	)
+	var skill_2 = BattleSkill.new({
+		"id": "vine_strike",
+		"name": "藤蔓打击",
+		"element": "草木",
+		"category": "physical",
+		"power": 75,
+		"rage_cost": 15,
+		"description": "造成草木伤害。",
+		"learn_level": 8
+	})
 
-	var e_skill_1 = BattleSkill.new("撞击", "physical", 40, 0, "基础攻击。")
-	var e_skill_2 = BattleSkill.new("暗影爪", "physical", 80, 20, "暗影攻击。")
+	var skill_3 = BattleSkill.new({
+		"id": "growth",
+		"name": "生长",
+		"element": "草木",
+		"category": "status",
+		"power": 0,
+		"rage_cost": 20,
+		"description": "恢复少量体力。",
+		"learn_level": 12,
+		"effect_ids": ["heal_self"]
+	})
 
-	enemy = BattleCreature.new(
-		"影菇兽",
-		"暗影",
-		200,
-		78,
-		70,
-		60,
-		60,
-		60,
-		[e_skill_1, e_skill_2]
-	)
+	var skill_4 = BattleSkill.new({
+		"id": "forest_rage",
+		"name": "森之怒",
+		"element": "草木",
+		"category": "special",
+		"power": 110,
+		"rage_cost": 35,
+		"description": "强力草木攻击。",
+		"learn_level": 20
+	})
+
+	var skill_5 = BattleSkill.new({
+		"id": "forest_ultimate",
+		"name": "森罗万象",
+		"element": "草木",
+		"category": "special",
+		"power": 150,
+		"rage_cost": 100,
+		"description": "消耗全部怒气的必杀技。",
+		"is_ultimate": true,
+		"learn_level": 36
+	})
+	
+	player = BattleCreature.new({
+		"instance_id": "test_player_001",
+		"species_id": "leaf_beast",
+		"form_id": "leaf_beast_basic",
+		"name": "小叶兽",
+		"element": "草木",
+		"level": 12,
+
+		"max_hp": 220,
+		"atk": 80,
+		"sp_atk": 75,
+		"def": 65,
+		"sp_def": 65,
+		"speed": 70,
+
+		"base_hp": 80,
+		"base_atk": 65,
+		"base_sp_atk": 60,
+		"base_def": 55,
+		"base_sp_def": 55,
+		"base_speed": 60,
+
+		"personality": "勇敢",
+		"aptitude": {
+			"hp": 1.0,
+			"atk": 1.05,
+			"sp_atk": 1.0,
+			"def": 1.0,
+			"sp_def": 1.0,
+			"speed": 0.95
+		},
+
+		"skills": [skill_1, skill_2, skill_3, skill_4, skill_5],
+		"portrait_path": "res://assets/sprites/creatures/xiaoyeshou.png",
+
+		"trait_ids": ["grass_beginner"],
+		"tags": ["starter", "grass_family"]
+	})
+
+	var e_skill_1 = BattleSkill.new({
+		"id": "shadow_hit",
+		"name": "撞击",
+		"element": "普通",
+		"category": "physical",
+		"power": 40,
+		"rage_cost": 0,
+		"description": "基础攻击。",
+		"learn_level": 1
+	})
+
+	var e_skill_2 = BattleSkill.new({
+		"id": "shadow_claw",
+		"name": "暗影爪",
+		"element": "暗影",
+		"category": "physical",
+		"power": 80,
+		"rage_cost": 20,
+		"description": "用暗影力量凝成利爪攻击对手。",
+		"learn_level": 8
+	})
+
+	var e_skill_3 = BattleSkill.new({
+		"id": "spore_confusion",
+		"name": "迷惑孢子",
+		"element": "暗影",
+		"category": "status",
+		"power": 0,
+		"rage_cost": 20,
+		"description": "释放诡异孢子干扰对手，有概率附加特殊状态。",
+		"learn_level": 12,
+		"effect_ids": ["apply_confusion_spore"]
+	})
+
+	var e_skill_4 = BattleSkill.new({
+		"id": "dark_burst",
+		"name": "暗影爆发",
+		"element": "暗影",
+		"category": "special",
+		"power": 105,
+		"rage_cost": 35,
+		"description": "释放积蓄的暗影能量，对目标造成较高特殊伤害。",
+		"learn_level": 20
+	})
+
+	var e_skill_5 = BattleSkill.new({
+		"id": "nightmare_mushroom",
+		"name": "噩梦菌域",
+		"element": "暗影",
+		"category": "special",
+		"power": 150,
+		"rage_cost": 100,
+		"description": "影菇兽的必杀技，展开噩梦般的菌域攻击对手。",
+		"is_ultimate": true,
+		"learn_level": 36,
+		"effect_ids": ["ultimate_shadow_damage"]
+	})
+
+	enemy = BattleCreature.new({
+		"instance_id": "test_enemy_001",
+		"species_id": "shadow_mushroom",
+		"form_id": "shadow_mushroom_basic",
+
+		"name": "影菇兽",
+		"nickname": "",
+		"element": "暗影",
+		"level": 10,
+
+		"max_hp": 200,
+		"hp": 200,
+		"rage": 20,
+
+		"atk": 78,
+		"sp_atk": 70,
+		"def": 60,
+		"sp_def": 60,
+		"speed": 60,
+
+		"base_hp": 75,
+		"base_atk": 65,
+		"base_sp_atk": 60,
+		"base_def": 55,
+		"base_sp_def": 55,
+		"base_speed": 55,
+
+		"personality": "阴沉",
+
+		"aptitude": {
+			"hp": 1.0,
+			"atk": 1.0,
+			"sp_atk": 1.0,
+			"def": 1.0,
+			"sp_def": 1.0,
+			"speed": 1.0
+		},
+
+		"star_soul": {},
+
+		"skills": [
+			e_skill_1,
+			e_skill_2,
+			e_skill_3,
+			e_skill_4,
+			e_skill_5
+		],
+
+		"portrait_path": "res://assets/sprites/creatures/yinggushou.png",
+
+		"trait_ids": [
+			"shadow_spore"
+		],
+
+		"tags": [
+			"wild",
+			"shadow_family",
+			"mushroom_family"
+		],
+
+		"custom_data": {
+			"capture_rate": 45,
+			"ai_style": "normal"
+		}
+	})
 
 	add_log("你派出了 %s！" % player.name)
 	add_log("野生的 %s 出现了！" % enemy.name)
+	
+	player.stat_stages["atk"] = 1
+	player.stat_stages["speed"] = -1
+
+	player.abnormal_statuses.append({
+		"id": "burn",
+		"name": "烧伤",
+		"description": "每回合损失少量体力，物理攻击造成的伤害降低。"
+	})
+
+	player.special_effects.append({
+		"id": "vine_mark",
+		"name": "藤蔓印记",
+		"description": "受到草木系技能攻击时，额外受到伤害。",
+		"duration": 3,
+		"stacks": 2
+	})
+
+	enemy.stat_stages["def"] = -1
+
+	enemy.abnormal_statuses.append({
+		"id": "drowning",
+		"name": "溺水",
+		"description": "每回合损失少量体力，并可能降低速度。"
+	})
+
+	enemy.special_effects.append({
+		"id": "shadow_corrosion",
+		"name": "暗影侵蚀",
+		"description": "受到暗影力量侵蚀，回合结束时损失怒气。",
+		"duration": 2,
+		"stacks": 1
+	})
 
 
 func bind_skill_buttons() -> void:
@@ -188,8 +417,17 @@ func calc_damage(attacker: BattleCreature, defender: BattleCreature, skill: Batt
 
 
 func refresh_ui() -> void:
-	player_name_label.text = "%s（%s）" % [player.name, player.element]
-	enemy_name_label.text = "%s（%s）" % [enemy.name, enemy.element]
+	player_name_label.text = "%s Lv.%d（%s）" % [
+		player.get_display_name(),
+		player.level,
+		player.element
+	]
+
+	enemy_name_label.text = "%s Lv.%d（%s）" % [
+		enemy.get_display_name(),
+		enemy.level,
+		enemy.element
+	]
 
 	player_hp_bar.max_value = player.max_hp
 	player_hp_bar.value = player.hp
@@ -201,7 +439,137 @@ func refresh_ui() -> void:
 	enemy_rage_bar.max_value = 100
 	enemy_rage_bar.value = enemy.rage
 
+	if player.portrait_path != "":
+		player_sprite.texture = load(player.portrait_path)
+
+	if enemy.portrait_path != "":
+		enemy_sprite.texture = load(enemy.portrait_path)
+
+	refresh_status_panels()
 	refresh_skill_buttons()
+	
+func refresh_status_panels() -> void:
+	refresh_creature_status_panel(
+		player,
+		player_stat_row,
+		player_abnormal_row,
+		player_special_row
+	)
+
+	refresh_creature_status_panel(
+		enemy,
+		enemy_stat_row,
+		enemy_abnormal_row,
+		enemy_special_row
+	)
+	
+func refresh_creature_status_panel(
+	creature: BattleCreature,
+	stat_row: HFlowContainer,
+	abnormal_row: HFlowContainer,
+	special_row: HFlowContainer
+) -> void:
+	clear_container(stat_row)
+	clear_container(abnormal_row)
+	clear_container(special_row)
+
+	add_row_title(stat_row, "数值：")
+	add_stat_stage_chips(creature, stat_row)
+
+	add_row_title(abnormal_row, "异常：")
+	add_abnormal_status_chips(creature, abnormal_row)
+
+	add_row_title(special_row, "特殊：")
+	add_special_effect_chips(creature, special_row)
+	
+func clear_container(container: Container) -> void:
+	for child in container.get_children():
+		child.queue_free()
+		
+func add_row_title(container: Container, text: String) -> void:
+	var label: Label = Label.new()
+	label.text = text
+	label.custom_minimum_size = Vector2(48, 24)
+	container.add_child(label)
+	
+func add_stat_stage_chips(creature: BattleCreature, row: HFlowContainer) -> void:
+	var has_change: bool = false
+
+	var stat_names: Dictionary = {
+		"atk": "物攻",
+		"def": "物防",
+		"sp_atk": "特攻",
+		"sp_def": "特防",
+		"speed": "速度"
+	}
+
+	for key in stat_names.keys():
+		var stage: int = creature.stat_stages.get(key, 0)
+
+		if stage == 0:
+			continue
+
+		has_change = true
+
+		var display_name: String = stat_names[key]
+		var text: String
+		var desc: String
+
+		if stage > 0:
+			text = "%s↑%d" % [display_name, stage]
+			desc = "%s提升%d级。" % [display_name, stage]
+		else:
+			text = "%s↓%d" % [display_name, abs(stage)]
+			desc = "%s降低%d级。" % [display_name, abs(stage)]
+
+		row.add_child(make_status_chip(text, desc))
+
+	if not has_change:
+		row.add_child(make_status_chip("无变化", "当前没有能力等级变化。"))
+		
+func add_abnormal_status_chips(creature: BattleCreature, row: HFlowContainer) -> void:
+	if creature.abnormal_statuses.size() == 0:
+		row.add_child(make_status_chip("正常", "当前没有异常状态。"))
+		return
+
+	for status in creature.abnormal_statuses:
+		var name: String = status.get("name", "未知异常")
+		var desc: String = status.get("description", "暂无说明。")
+
+		row.add_child(make_status_chip(name, desc))
+		
+func add_special_effect_chips(creature: BattleCreature, row: HFlowContainer) -> void:
+	if creature.special_effects.size() == 0:
+		row.add_child(make_status_chip("无", "当前没有特殊效果。"))
+		return
+
+	for effect in creature.special_effects:
+		var name: String = effect.get("name", "未知效果")
+		var desc: String = effect.get("description", "暂无说明。")
+		var duration: int = effect.get("duration", -1)
+		var stacks: int = effect.get("stacks", 1)
+
+		var text: String = name
+
+		if stacks > 1:
+			text += "x%d" % stacks
+
+		if duration > 0:
+			text += "(%d)" % duration
+
+		row.add_child(make_status_chip(text, desc))
+
+func make_status_chip(text: String, tooltip: String) -> Button:
+	var chip: Button = Button.new()
+	chip.text = text
+	chip.focus_mode = Control.FOCUS_NONE
+	chip.mouse_default_cursor_shape = Control.CURSOR_HELP
+	chip.custom_minimum_size = Vector2(56, 24)
+
+	set_custom_tooltip(chip, tooltip)
+
+	return chip
+
 
 func setup_layout() -> void:
 	# 中间信息尺寸
@@ -233,12 +601,20 @@ func setup_layout() -> void:
 	player_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	enemy_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# 血条、怒气条固定尺寸
+	# 血条、怒气条、状态栏固定尺寸
 	player_hp_bar.custom_minimum_size = Vector2(240, 22)
 	enemy_hp_bar.custom_minimum_size = Vector2(240, 22)
 
 	player_rage_bar.custom_minimum_size = Vector2(220, 18)
 	enemy_rage_bar.custom_minimum_size = Vector2(220, 18)
+	
+	player_stat_row.custom_minimum_size = Vector2(240, 24)
+	player_abnormal_row.custom_minimum_size = Vector2(240, 24)
+	player_special_row.custom_minimum_size = Vector2(240, 48)
+
+	enemy_stat_row.custom_minimum_size = Vector2(240, 24)
+	enemy_abnormal_row.custom_minimum_size = Vector2(240, 24)
+	enemy_special_row.custom_minimum_size = Vector2(240, 48)
 
 	# 日志固定大小，只在内部滚动
 	battle_log.custom_minimum_size = Vector2(360, 180)
@@ -271,19 +647,138 @@ func refresh_skill_buttons() -> void:
 	for i in range(skill_buttons.get_child_count()):
 		var button := skill_buttons.get_child(i) as Button
 
+		if button == null:
+			continue
+
 		if i >= player.skills.size():
 			button.disabled = true
+			button.text = "-"
+			set_custom_tooltip(button, "")
 			continue
 
 		var skill: BattleSkill = player.skills[i]
-		button.text = "%s\n威力:%d 怒气:%d" % [
-			skill.name,
-			skill.power,
-			skill.rage_cost
-		]
 
-		button.disabled = battle_finished or player.rage < skill.rage_cost
+		if i == 4:
+			button.text = "必杀技：%s\n威力:%d 怒气:%d" % [
+				skill.name,
+				skill.power,
+				skill.rage_cost
+			]
+		else:
+			button.text = "%s\n威力:%d 怒气:%d" % [
+				skill.name,
+				skill.power,
+				skill.rage_cost
+			]
 
+		if player.rage < skill.rage_cost:
+			button.text += "\n怒气不足"
+
+		set_custom_tooltip(button, build_skill_tooltip(skill))
+		button.mouse_default_cursor_shape = Control.CURSOR_HELP
+
+		# 暂时不因怒气不够而禁用技能
+		button.disabled = battle_finished
+		
+		
+# 自定义悬浮框
+func setup_tooltip_panel() -> void:
+	tooltip_panel.visible = false
+	tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip_panel.z_index = 100
+
+	tooltip_label.custom_minimum_size = Vector2(260, 0)
+	tooltip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	
+func set_custom_tooltip(control: Control, text: String) -> void:
+	control.tooltip_text = ""
+	control.set_meta("custom_tooltip", text)
+
+	if control.has_meta("custom_tooltip_connected"):
+		return
+
+	control.set_meta("custom_tooltip_connected", true)
+
+	control.mouse_entered.connect(func(): show_custom_tooltip(control))
+	control.mouse_exited.connect(hide_custom_tooltip)
+
+func show_custom_tooltip(control: Control) -> void:
+	if not control.has_meta("custom_tooltip"):
+		return
+
+	var text: String = str(control.get_meta("custom_tooltip"))
+
+	if text == "":
+		return
+
+	tooltip_label.text = text
+	tooltip_panel.visible = true
+	update_tooltip_position()
+
+func hide_custom_tooltip() -> void:
+	tooltip_panel.visible = false
+
+func _process(_delta: float) -> void:
+	if tooltip_panel.visible:
+		update_tooltip_position()
+
+func update_tooltip_position() -> void:
+	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+	var offset: Vector2 = Vector2(16, 16)
+	var target_pos: Vector2 = mouse_pos + offset
+
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var panel_size: Vector2 = tooltip_panel.size
+
+	if target_pos.x + panel_size.x > viewport_size.x:
+		target_pos.x = viewport_size.x - panel_size.x - 8
+
+	if target_pos.y + panel_size.y > viewport_size.y:
+		target_pos.y = viewport_size.y - panel_size.y - 8
+
+	target_pos.x = max(8, target_pos.x)
+	target_pos.y = max(8, target_pos.y)
+
+	tooltip_panel.global_position = target_pos
+
+func build_skill_tooltip(skill: BattleSkill) -> String:
+	var lines: Array[String] = []
+
+	lines.append(skill.name)
+	lines.append("属性：%s" % skill.element)
+	lines.append("类型：%s" % get_skill_category_text(skill.category))
+	lines.append("威力：%d" % skill.power)
+	lines.append("怒气消耗：%d" % skill.rage_cost)
+
+	if skill.is_ultimate:
+		lines.append("分类：必杀技")
+	else:
+		lines.append("分类：普通技能")
+
+	lines.append("习得等级：Lv.%d" % skill.learn_level)
+
+	if skill.learn_condition != "":
+		lines.append("习得条件：%s" % skill.learn_condition)
+
+	if skill.effect_ids.size() > 0:
+		lines.append("效果编号：%s" % ", ".join(skill.effect_ids))
+
+	if skill.description != "":
+		lines.append("")
+		lines.append(skill.description)
+
+	return "\n".join(lines)
+	
+func get_skill_category_text(category: String) -> String:
+	match category:
+		"physical":
+			return "物理"
+		"special":
+			return "特殊"
+		"status":
+			return "属性"
+		_:
+			return category
 
 func add_log(text: String) -> void:
 	battle_log.append_text(text + "\n")
